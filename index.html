@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0d1b4b">
+<title>Barisan & Logaritma — Belajar Matematika</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📐</text></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@700;900&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#0d1b4b;--blue:#1a3a8f;--indigo:#3454d1;--sky:#5b8dee;
+  --gold:#f4b942;--gold2:#ffe08a;--cream:#fffef7;
+  --muted:#8fa3c8;--danger:#e05252;--green:#2ecc71;
+  --safe-top:env(safe-area-inset-top,0px);
+  --safe-bot:env(safe-area-inset-bottom,0px);
+}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{height:100%;height:100dvh}
+body{height:100%;height:100dvh;overflow:hidden;font-family:'DM Sans',sans-serif;background:var(--navy);color:var(--cream);-webkit-font-smoothing:antialiased;position:fixed;width:100%}
+#mathbg{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.18}
+#app{position:fixed;inset:0;z-index:1;display:flex;flex-direction:column;overflow:hidden}
+.scr{position:absolute;inset:0;display:flex;flex-direction:column;opacity:0;pointer-events:none;transition:opacity .25s ease}
+.scr.on{opacity:1;pointer-events:all}
+.scroll{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+
+/* HEADER */
+.hdr{flex-shrink:0;background:rgba(13,27,75,.92);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid rgba(255,255,255,.1);display:flex;align-items:flex-end;padding:calc(var(--safe-top)+12px) 16px 12px;gap:10px}
+.hdr h2{font-family:'Merriweather',serif;font-size:18px;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hdr-sub{font-size:11px;color:var(--muted);margin-top:2px}
+.bbtn{width:38px;height:38px;flex-shrink:0;background:rgba(255,255,255,.1);border:none;border-radius:10px;color:var(--sky);font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;touch-action:manipulation}
+.bbtn:active{background:rgba(255,255,255,.2)}
+
+/* NAV */
+.nav{flex-shrink:0;background:rgba(13,27,75,.95);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid rgba(255,255,255,.1);display:flex;padding-bottom:var(--safe-bot)}
+.nbtn{flex:1;background:none;border:none;color:var(--muted);font-size:9px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:10px 0 8px;cursor:pointer;touch-action:manipulation}
+.nbtn .ni{font-size:20px;line-height:1}
+.nbtn.on{color:var(--gold)}
+
+/* ═══ INTRO ═══ */
+#si{align-items:center;justify-content:center;text-align:center;padding:calc(var(--safe-top)+24px) 28px calc(var(--safe-bot)+24px);gap:0;overflow-y:auto}
+.i-badge{display:inline-flex;align-items:center;gap:6px;background:rgba(52,84,209,.25);border:1px solid rgba(91,141,238,.4);color:var(--sky);font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;padding:5px 14px;border-radius:20px;margin-bottom:20px}
+.i-logo{font-family:'Merriweather',serif;font-size:clamp(38px,13vw,70px);font-weight:900;line-height:.9;margin-bottom:10px;background:linear-gradient(135deg,#fff 30%,var(--gold));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.i-sub{font-size:clamp(13px,3.2vw,16px);color:var(--sky);font-weight:600;margin-bottom:28px}
+.i-symbols{display:flex;gap:18px;justify-content:center;font-size:26px;margin-bottom:28px;color:var(--gold);opacity:.85}
+.i-cards{display:flex;gap:10px;margin-bottom:32px;width:100%;max-width:360px}
+.i-card{flex:1;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:14px 8px;text-align:center}
+.i-card-ico{font-size:24px;margin-bottom:6px}
+.i-card-n{font-size:18px;font-weight:700;color:var(--gold);font-family:'Merriweather',serif}
+.i-card-l{font-size:10px;color:var(--muted);margin-top:2px}
+.btn-go{display:inline-flex;align-items:center;gap:8px;background:linear-gradient(135deg,var(--indigo),var(--sky));color:#fff;font-family:'DM Sans',sans-serif;font-size:16px;font-weight:700;padding:0 40px;height:52px;border:none;border-radius:26px;cursor:pointer;box-shadow:0 6px 28px rgba(52,84,209,.5);touch-action:manipulation;margin-bottom:12px;width:100%;max-width:340px;justify-content:center}
+.btn-go:active{opacity:.85;transform:scale(.97)}
+.btn-sec{background:transparent;color:var(--sky);font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;border:1px solid rgba(91,141,238,.4);border-radius:22px;padding:0 28px;height:40px;cursor:pointer;touch-action:manipulation;width:100%;max-width:340px}
+.btn-sec:active{background:rgba(91,141,238,.1)}
+
+/* ═══ TOPIK ═══ */
+.pad{padding:14px}
+.section-lbl{font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:10px;padding:0 2px}
+.tcard{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:15px 14px;margin-bottom:10px;cursor:pointer;display:flex;align-items:center;gap:13px;touch-action:manipulation;min-height:70px;transition:background .15s}
+.tcard:active{background:rgba(255,255,255,.13)}
+.tcard.geo{border-left:4px solid var(--sky)}
+.tcard.log{border-left:4px solid var(--gold)}
+.tcard.lat{border-left:4px solid var(--green)}
+.tico{width:44px;height:44px;flex-shrink:0;border-radius:12px;font-size:22px;display:flex;align-items:center;justify-content:center}
+.geo .tico{background:rgba(91,141,238,.15)}
+.log .tico{background:rgba(244,185,66,.15)}
+.lat .tico{background:rgba(46,204,113,.15)}
+.tinfo{flex:1;min-width:0}
+.tinfo h3{font-size:14px;font-weight:700;margin-bottom:2px}
+.tinfo p{font-size:11px;color:var(--muted)}
+.tbadge{flex-shrink:0;font-size:9px;font-weight:700;padding:4px 9px;border-radius:14px}
+.geo .tbadge{background:var(--indigo);color:#fff}
+.log .tbadge{background:var(--gold);color:var(--navy)}
+.lat .tbadge{background:var(--green);color:var(--navy)}
+
+/* ═══ MATERI DETAIL ═══ */
+.materi-section{padding:14px}
+.materi-card{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:16px;margin-bottom:12px}
+.materi-card h3{font-family:'Merriweather',serif;font-size:15px;color:var(--gold);margin-bottom:10px}
+.materi-card p,.materi-card li{font-size:13px;line-height:1.65;color:#c8d8f0}
+.materi-card ul{padding-left:16px}
+.formula-box{background:rgba(52,84,209,.2);border:1px solid rgba(91,141,238,.35);border-radius:10px;padding:12px 14px;margin:10px 0;font-family:'Merriweather',serif;font-size:14px;color:var(--gold2);text-align:center;line-height:1.6}
+.formula-label{font-size:10px;color:var(--muted);margin-bottom:4px;font-family:'DM Sans',sans-serif;font-weight:600;letter-spacing:1px;text-transform:uppercase}
+.sifat-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.sifat-item{background:rgba(255,255,255,.05);border-radius:10px;padding:10px;text-align:center}
+.sifat-name{font-size:10px;color:var(--muted);margin-bottom:5px;font-weight:600}
+.sifat-formula{font-size:12px;color:var(--sky);font-weight:600;word-break:break-all}
+.contoh-step{display:flex;gap:10px;margin-bottom:8px;align-items:flex-start}
+.step-num{width:24px;height:24px;flex-shrink:0;background:var(--indigo);border-radius:50%;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;margin-top:1px}
+.step-txt{font-size:13px;color:#c8d8f0;line-height:1.5;flex:1}
+.btn-kuis{width:100%;background:linear-gradient(135deg,var(--indigo),var(--sky));color:#fff;font-family:'DM Sans',sans-serif;font-size:15px;font-weight:700;height:50px;border:none;border-radius:25px;cursor:pointer;margin-top:6px;touch-action:manipulation;box-shadow:0 4px 18px rgba(52,84,209,.4)}
+.btn-kuis:active{opacity:.85}
+
+/* ═══ KUIS ═══ */
+.quiz-prog{flex-shrink:0;padding:11px 16px 9px;background:rgba(13,27,75,.5);border-bottom:1px solid rgba(255,255,255,.08)}
+.pbar{height:5px;background:rgba(255,255,255,.1);border-radius:3px;overflow:hidden}
+.pfill{height:100%;width:0%;background:linear-gradient(90deg,var(--indigo),var(--gold));border-radius:3px;transition:width .35s ease}
+.plabel{display:flex;justify-content:space-between;margin-top:5px;font-size:10px;color:var(--muted)}
+.timer-chip{font-family:'DM Sans',sans-serif;font-weight:700;font-size:11px;padding:3px 10px;background:rgba(52,84,209,.3);border:1px solid rgba(91,141,238,.3);border-radius:12px;color:var(--gold)}
+.timer-chip.warn{background:rgba(224,82,82,.25);border-color:rgba(224,82,82,.4);color:var(--danger);animation:blink .5s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.4}}
+.soal-wrap{flex:1;display:flex;flex-direction:column;padding:12px 14px 0;overflow:hidden}
+.soal-card{flex-shrink:0;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:18px;margin-bottom:10px}
+.soal-tag{display:inline-block;font-size:9px;font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:3px 10px;border-radius:10px;margin-bottom:8px}
+.soal-tag.geo{background:rgba(91,141,238,.25);color:var(--sky)}
+.soal-tag.log{background:rgba(244,185,66,.25);color:var(--gold)}
+.soal-tag.lat{background:rgba(46,204,113,.25);color:var(--green)}
+.soal-n{font-size:10px;color:var(--muted);letter-spacing:2px;text-transform:uppercase;margin-bottom:8px}
+.soal-q{font-family:'Merriweather',serif;font-size:15px;line-height:1.6;color:var(--cream)}
+.pil-scroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:14px}
+.pil-btn{width:100%;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:13px;padding:13px 14px;color:var(--cream);font-family:'DM Sans',sans-serif;font-size:13px;text-align:left;cursor:pointer;display:flex;align-items:center;gap:11px;margin-bottom:9px;min-height:50px;touch-action:manipulation;transition:background .12s}
+.pil-btn:active{background:rgba(255,255,255,.14)}
+.pil-btn.ok{background:rgba(46,204,113,.18);border-color:var(--green)}
+.pil-btn.ng{background:rgba(224,82,82,.18);border-color:var(--danger)}
+.pil-btn.show-ok{background:rgba(46,204,113,.18);border-color:var(--green)}
+.pil-lbl{width:28px;height:28px;flex-shrink:0;border-radius:7px;background:rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700}
+
+/* ═══ FEEDBACK ═══ */
+#sf{align-items:center;justify-content:center;text-align:center;padding:calc(var(--safe-top)+24px) 22px calc(var(--safe-bot)+24px)}
+.fb-ico{font-size:64px;margin-bottom:14px;animation:popIn .3s cubic-bezier(.17,.67,.44,1.5)}
+@keyframes popIn{0%{transform:scale(0)}100%{transform:scale(1)}}
+.fb-ttl{font-family:'Merriweather',serif;font-size:28px;margin-bottom:8px}
+.fb-ttl.ok{color:var(--green)}
+.fb-ttl.ng{color:#f08080}
+.fb-bonus{font-size:12px;font-weight:700;color:var(--gold);margin-bottom:6px;min-height:18px}
+.fb-desc{font-size:13px;color:var(--muted);margin-bottom:12px}
+.fb-box{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:14px 16px;font-size:13px;color:#c8d8f0;line-height:1.65;text-align:left;margin-bottom:24px;width:100%;max-width:360px}
+.fb-formula{background:rgba(52,84,209,.2);border:1px solid rgba(91,141,238,.3);border-radius:8px;padding:8px 12px;margin-top:8px;font-family:'Merriweather',serif;font-size:13px;color:var(--gold2);text-align:center}
+.btn-lanjut{background:linear-gradient(135deg,var(--indigo),var(--sky));color:#fff;font-family:'DM Sans',sans-serif;font-size:15px;font-weight:700;height:50px;border:none;border-radius:25px;cursor:pointer;width:100%;max-width:320px;box-shadow:0 4px 18px rgba(52,84,209,.4);touch-action:manipulation}
+.btn-lanjut:active{opacity:.85}
+
+/* ═══ HASIL ═══ */
+#sh{align-items:center;justify-content:flex-start;text-align:center;padding:calc(var(--safe-top)+16px) 20px calc(var(--safe-bot)+20px);overflow-y:auto}
+.h-crown{font-size:56px;margin-bottom:8px;animation:popIn .4s cubic-bezier(.17,.67,.44,1.4)}
+.h-title{font-family:'Merriweather',serif;font-size:30px;color:var(--gold);margin-bottom:4px}
+.h-sub{font-size:11px;color:var(--muted);margin-bottom:18px}
+.skor-ring{position:relative;width:130px;height:130px;margin:0 auto 8px}
+.skor-ring svg{width:100%;height:100%}
+.skor-ring-n{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:36px;font-weight:700;color:var(--gold);font-family:'Merriweather',serif}
+.skor-lbl{font-size:11px;color:var(--muted);margin-bottom:14px}
+.stat-row{display:flex;gap:10px;margin-bottom:14px;width:100%;max-width:320px}
+.ss{flex:1;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:12px 6px;text-align:center}
+.ss h4{font-size:24px;font-weight:700;line-height:1}
+.ss.b h4{color:var(--green)}
+.ss.s h4{color:#f08080}
+.ss.t h4{color:var(--sky)}
+.ss p{font-size:10px;color:var(--muted);margin-top:4px}
+.rank-preview{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:12px 16px;margin-bottom:14px;width:100%;max-width:320px;font-size:12px;color:#c8d8f0;line-height:1.6;text-align:left}
+.rank-preview strong{color:var(--gold)}
+.action-col{display:flex;flex-direction:column;gap:8px;width:100%;max-width:320px}
+.btn-copy{background:var(--gold);color:var(--navy);font-family:'DM Sans',sans-serif;font-size:14px;font-weight:700;height:48px;border:none;border-radius:24px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px;touch-action:manipulation}
+.btn-copy:active{opacity:.85}
+.btn-copy:disabled{opacity:.4;cursor:not-allowed}
+.btn-ulang{background:transparent;color:var(--sky);font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;height:44px;border:1px solid rgba(91,141,238,.4);border-radius:22px;cursor:pointer;touch-action:manipulation}
+.btn-ulang:active{background:rgba(91,141,238,.1)}
+.btn-home-txt{background:transparent;color:var(--muted);font-family:'DM Sans',sans-serif;font-size:12px;border:none;cursor:pointer;padding:8px;touch-action:manipulation}
+
+/* ═══ RANKING ═══ */
+#sr{display:flex;flex-direction:column}
+.rf-bar{flex-shrink:0;display:flex;gap:8px;padding:10px 14px;border-bottom:1px solid rgba(255,255,255,.08);overflow-x:auto;scrollbar-width:none}
+.rf-bar::-webkit-scrollbar{display:none}
+.rf-btn{flex-shrink:0;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:20px;padding:7px 16px;font-family:'DM Sans',sans-serif;font-size:11px;font-weight:700;color:var(--muted);cursor:pointer;touch-action:manipulation}
+.rf-btn.on{background:rgba(244,185,66,.2);border-color:rgba(244,185,66,.5);color:var(--gold)}
+.rank-ct{font-size:10px;color:var(--muted);padding:8px 14px 0;text-align:right}
+.rl{flex:1;overflow-y:auto;padding:8px 14px 14px}
+.rank-empty{text-align:center;color:var(--muted);font-size:13px;padding:48px 0;line-height:2}
+.rc{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:12px 14px;margin-bottom:8px;display:flex;align-items:center;gap:12px}
+.rc.g{border-color:rgba(244,185,66,.45);background:rgba(244,185,66,.05)}
+.rc.s{border-color:rgba(200,200,200,.3)}
+.rc.b{border-color:rgba(200,130,50,.3)}
+.rpos{width:32px;height:32px;flex-shrink:0;border-radius:50%;background:rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:var(--muted)}
+.rpos.p1{background:rgba(244,185,66,.2);color:var(--gold)}
+.rpos.p2{background:rgba(200,200,200,.1);color:#ccc}
+.rpos.p3{background:rgba(200,130,50,.12);color:#cd9b4a}
+.rinfo{flex:1;min-width:0}
+.rname{font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rmeta{font-size:10px;color:var(--muted);margin-top:2px;line-height:1.5}
+.rskor{text-align:right;flex-shrink:0}
+.rskor-n{font-family:'Merriweather',serif;font-size:22px;font-weight:700;color:var(--gold);line-height:1}
+.rskor-s{font-size:9px;color:var(--muted);margin-top:2px}
+.clear-btn{background:transparent;color:var(--danger);font-family:'DM Sans',sans-serif;font-size:11px;font-weight:700;border:1px solid rgba(224,82,82,.3);border-radius:14px;padding:5px 12px;cursor:pointer;touch-action:manipulation;flex-shrink:0}
+.clear-btn:active{background:rgba(224,82,82,.1)}
+
+/* TOAST */
+.toast{position:fixed;bottom:calc(12px + var(--safe-bot));left:50%;transform:translateX(-50%) translateY(6px);background:var(--blue);color:#fff;padding:11px 22px;border-radius:22px;font-size:13px;font-weight:500;opacity:0;transition:opacity .25s,transform .25s;pointer-events:none;white-space:nowrap;z-index:999}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+<canvas id="mathbg"></canvas>
+<div id="app">
+
+<!-- ═══ INTRO ═══ -->
+<div class="scr on" id="si">
+  <span class="i-badge">📐 Matematika · Belajar Interaktif</span>
+  <div class="i-symbols">∑&nbsp;&nbsp;π&nbsp;&nbsp;∫&nbsp;&nbsp;√&nbsp;&nbsp;log</div>
+  <div class="i-logo">BARISAN &amp;<br>LOGARITMA</div>
+  <p class="i-sub">Barisan Geometri &amp; Logaritma</p>
+  <div class="i-cards">
+    <div class="i-card"><div class="i-card-ico">📖</div><div class="i-card-n">2</div><div class="i-card-l">Materi</div></div>
+    <div class="i-card"><div class="i-card-ico">✏️</div><div class="i-card-n">15+</div><div class="i-card-l">Soal</div></div>
+    <div class="i-card"><div class="i-card-ico">🏆</div><div class="i-card-n">∞</div><div class="i-card-l">Ranking</div></div>
+  </div>
+  <button class="btn-go" onclick="go('sm')">Mulai Belajar →</button>
+  <button class="btn-sec" onclick="startKuis(-1)">Langsung Kuis Campuran</button>
+</div>
+
+<!-- ═══ PILIH TOPIK ═══ -->
+<div class="scr" id="sm">
+  <div class="hdr">
+    <div style="flex:1">
+      <h2>Pilih Topik</h2>
+      <div class="hdr-sub">Pelajari materi atau langsung kuis</div>
+    </div>
+    <button class="bbtn" onclick="go('sr');renderRank()">🏆</button>
+  </div>
+  <div class="scroll">
+    <div class="pad">
+      <p class="section-lbl">📚 Materi &amp; Kuis</p>
+      <div class="tcard geo" onclick="showMateri(0)">
+        <div class="tico">📈</div>
+        <div class="tinfo"><h3>Barisan Geometri</h3><p>Rumus, sifat, dan contoh soal lengkap</p></div>
+        <span class="tbadge">Materi</span>
+      </div>
+      <div class="tcard log" onclick="showMateri(1)">
+        <div class="tico">🔢</div>
+        <div class="tinfo"><h3>Logaritma</h3><p>Definisi, sifat-sifat, dan contoh</p></div>
+        <span class="tbadge">Materi</span>
+      </div>
+      <div style="height:6px"></div>
+      <p class="section-lbl">✏️ Kuis</p>
+      <div class="tcard geo" onclick="goKuis(0)">
+        <div class="tico">📝</div>
+        <div class="tinfo"><h3>Kuis Barisan Geometri</h3><p>5 soal · pilihan ganda</p></div>
+        <span class="tbadge">Kuis</span>
+      </div>
+      <div class="tcard log" onclick="goKuis(1)">
+        <div class="tico">✏️</div>
+        <div class="tinfo"><h3>Kuis Logaritma</h3><p>5 soal · pilihan ganda</p></div>
+        <span class="tbadge">Kuis</span>
+      </div>
+      <div class="tcard lat" onclick="goKuis(2)">
+        <div class="tico">🏆</div>
+        <div class="tinfo"><h3>Latihan Gabungan</h3><p>8 soal campuran semua topik</p></div>
+        <span class="tbadge">Latihan</span>
+      </div>
+    </div>
+  </div>
+  <nav class="nav">
+    <button class="nbtn" onclick="go('si')"><span class="ni">🏠</span>Home</button>
+    <button class="nbtn on"><span class="ni">📚</span>Topik</button>
+    <button class="nbtn" onclick="go('sr');renderRank()"><span class="ni">🏆</span>Ranking</button>
+  </nav>
+</div>
+
+<!-- ═══ MATERI DETAIL ═══ -->
+<div class="scr" id="sd">
+  <div class="hdr">
+    <button class="bbtn" onclick="go('sm')">←</button>
+    <div style="flex:1;min-width:0">
+      <h2 id="d-title">Barisan Geometri</h2>
+      <div class="hdr-sub" id="d-sub">Materi Lengkap</div>
+    </div>
+  </div>
+  <div class="scroll">
+    <div class="materi-section" id="d-content"></div>
+  </div>
+</div>
+
+<!-- ═══ NAMA SEBELUM KUIS ═══ -->
+<div class="scr" id="sn">
+  <div class="hdr">
+    <button class="bbtn" onclick="go('sm')">←</button>
+    <div style="flex:1"><h2 id="n-title">Kuis</h2><div class="hdr-sub" id="n-sub">Masukkan namamu</div></div>
+  </div>
+  <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px">
+    <div style="font-size:48px;margin-bottom:16px">✏️</div>
+    <p style="font-family:'Merriweather',serif;font-size:18px;font-weight:700;color:var(--gold);margin-bottom:8px;text-align:center">Siapa namamu?</p>
+    <p style="font-size:12px;color:var(--muted);margin-bottom:24px;text-align:center">Namamu akan muncul di papan ranking</p>
+    <input id="nama-inp" type="text" maxlength="24" placeholder="Tulis namamu..." autocomplete="off"
+      style="width:100%;max-width:340px;background:rgba(255,255,255,.08);border:1px solid rgba(91,141,238,.4);border-radius:14px;padding:14px 18px;color:var(--cream);font-family:'DM Sans',sans-serif;font-size:16px;font-weight:600;text-align:center;outline:none;margin-bottom:16px"
+      oninput="document.getElementById('btn-lanjut-nama').disabled=this.value.trim().length<2"
+      onkeydown="if(event.key==='Enter')mulaiDariNama()">
+    <button id="btn-lanjut-nama" onclick="mulaiDariNama()" disabled
+      style="width:100%;max-width:340px;height:50px;background:linear-gradient(135deg,var(--indigo),var(--sky));color:#fff;font-family:'DM Sans',sans-serif;font-size:16px;font-weight:700;border:none;border-radius:25px;cursor:pointer;opacity:.4;transition:opacity .2s"
+      onfocus="this.style.opacity=this.disabled?'.4':'1'"
+      oninput="">Mulai Kuis →</button>
+  </div>
+</div>
+
+<!-- ═══ KUIS / SOAL ═══ -->
+<div class="scr" id="sl">
+  <div class="hdr">
+    <button class="bbtn" onclick="konfirmKeluar()">✕</button>
+    <div style="flex:1;min-width:0">
+      <h2 id="q-title">Kuis</h2>
+      <div class="hdr-sub" id="q-sub">5 soal</div>
+    </div>
+    <span class="timer-chip" id="timer-chip">⏱ 30</span>
+  </div>
+  <div class="quiz-prog">
+    <div class="pbar"><div class="pfill" id="pf"></div></div>
+    <div class="plabel">
+      <span id="pll">Soal 1 dari 5</span>
+      <span id="skor-live" style="color:var(--gold);font-weight:700">Skor: 0</span>
+    </div>
+  </div>
+  <div class="soal-wrap">
+    <div class="soal-card">
+      <span class="soal-tag geo" id="q-tag">Barisan Geometri</span>
+      <p class="soal-n" id="q-num">SOAL 1</p>
+      <p class="soal-q" id="q-txt">Memuat...</p>
+    </div>
+    <div class="pil-scroll" id="plist"></div>
+  </div>
+</div>
+
+<!-- ═══ FEEDBACK ═══ -->
+<div class="scr" id="sf">
+  <div class="fb-ico" id="fbi">✅</div>
+  <h2 class="fb-ttl ok" id="fbt">Benar!</h2>
+  <div class="fb-bonus" id="fb-bonus"></div>
+  <p class="fb-desc" id="fbd">Jawaban kamu tepat!</p>
+  <div class="fb-box" id="fbx"></div>
+  <button class="btn-lanjut" id="blj" onclick="nextSoal()">Lanjut →</button>
+</div>
+
+<!-- ═══ HASIL ═══ -->
+<div class="scr" id="sh">
+  <div class="h-crown" id="hcr">🏆</div>
+  <h1 class="h-title">Selesai!</h1>
+  <p class="h-sub" id="hsub">Kuis selesai</p>
+  <div class="skor-ring">
+    <svg viewBox="0 0 130 130" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="65" cy="65" r="55" fill="none" stroke="rgba(255,255,255,.07)" stroke-width="10"/>
+      <circle id="ring-arc" cx="65" cy="65" r="55" fill="none" stroke="url(#rg)" stroke-width="10" stroke-linecap="round" stroke-dasharray="345.58" stroke-dashoffset="345.58" transform="rotate(-90 65 65)"/>
+      <defs><linearGradient id="rg" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#3454d1"/><stop offset="100%" stop-color="#f4b942"/></linearGradient></defs>
+    </svg>
+    <div class="skor-ring-n" id="skn">0</div>
+  </div>
+  <p class="skor-lbl" id="skor-lbl">dari 100 poin</p>
+  <div class="stat-row">
+    <div class="ss b"><h4 id="jb">0</h4><p>✅ Benar</p></div>
+    <div class="ss s"><h4 id="js">0</h4><p>❌ Salah</p></div>
+    <div class="ss t"><h4 id="jt">0s</h4><p>⏱ Waktu</p></div>
+  </div>
+  <div class="rank-preview" id="rank-preview">Simpan hasilmu ke papan ranking!</div>
+  <div class="action-col">
+    <button class="btn-copy" id="btn-simpan" onclick="simpanHasil()">💾 Simpan ke Ranking</button>
+    <button class="btn-ulang" onclick="ulangKuis()">🔄 Ulangi Kuis Ini</button>
+    <button class="btn-home-txt" onclick="go('sm')">← Pilih Topik Lain</button>
+  </div>
+</div>
+
+<!-- ═══ RANKING ═══ -->
+<div class="scr" id="sr">
+  <div class="hdr">
+    <button class="bbtn" onclick="go('sm')">←</button>
+    <div style="flex:1"><h2>🏆 Papan Ranking</h2><div class="hdr-sub">Diurutkan: skor tertinggi &amp; waktu tercepat</div></div>
+    <button class="clear-btn" onclick="hapusRank()">Hapus</button>
+  </div>
+  <div class="rf-bar">
+    <button class="rf-btn on" data-f="all" onclick="setFilter('all')">Semua</button>
+    <button class="rf-btn" data-f="Kuis Barisan Geometri" onclick="setFilter('Kuis Barisan Geometri')">Barisan</button>
+    <button class="rf-btn" data-f="Kuis Logaritma" onclick="setFilter('Kuis Logaritma')">Logaritma</button>
+    <button class="rf-btn" data-f="Latihan Gabungan" onclick="setFilter('Latihan Gabungan')">Gabungan</button>
+    <button class="rf-btn" data-f="Kuis Campuran" onclick="setFilter('Kuis Campuran')">Campuran</button>
+  </div>
+  <div class="rank-ct" id="rank-ct"></div>
+  <div class="rl" id="rank-list"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+</div>
+
+<script>
+/* ══ MATH BG ══ */
+(function(){
+  const c=document.getElementById('mathbg'),x=c.getContext('2d');
+  const S=['∑','π','∫','√','∞','log','sin','cos','tan','α','β','θ','Δ','∂','Uₙ','rⁿ','aˣ','Sₙ','²log','³log','a·r','n!','±','≤','≥'];
+  const F=['Uₙ=arⁿ⁻¹','logₐb=x','aˣ=b','Sₙ=a(rⁿ-1)/(r-1)','r=U₂/U₁'];
+  const items=[];let W,H;
+  function rsz(){W=c.width=innerWidth;H=c.height=innerHeight}
+  rsz();addEventListener('resize',rsz);
+  for(let i=0;i<38;i++){const f=Math.random()<.2;items.push({x:Math.random()*innerWidth,y:Math.random()*innerHeight,vx:(Math.random()-.5)*.35,vy:(Math.random()-.5)*.35,sz:f?(9+Math.random()*7):(12+Math.random()*18),t:f?F[~~(Math.random()*F.length)]:S[~~(Math.random()*S.length)],a:.3+Math.random()*.5,rot:Math.random()*Math.PI*2,rv:(Math.random()-.5)*.005,col:Math.random()<.5?'#5b8dee':'#f4b942'})}
+  function draw(){x.clearRect(0,0,W,H);items.forEach(it=>{it.x+=it.vx;it.y+=it.vy;it.rot+=it.rv;if(it.x<-60)it.x=W+60;if(it.x>W+60)it.x=-60;if(it.y<-60)it.y=H+60;if(it.y>H+60)it.y=-60;x.save();x.globalAlpha=it.a;x.font=`600 ${it.sz}px Merriweather,serif`;x.fillStyle=it.col;x.translate(it.x,it.y);x.rotate(it.rot);x.fillText(it.t,0,0);x.restore()});requestAnimationFrame(draw)}
+  draw();
+})();
+
+/* ══ DATA MATERI ══ */
+const MATERI=[
+  {title:'Barisan Geometri',sub:'Materi Lengkap',html:`
+<div class="materi-card">
+  <h3>📖 Pengertian</h3>
+  <p>Barisan geometri adalah barisan bilangan yang setiap sukunya diperoleh dengan <strong>mengalikan suku sebelumnya</strong> dengan bilangan tetap yang disebut <strong>rasio (r)</strong>.</p>
+  <div class="formula-box"><div class="formula-label">Bentuk Umum</div>a &nbsp;,&nbsp; ar &nbsp;,&nbsp; ar² &nbsp;,&nbsp; ar³ &nbsp;,&nbsp; ... &nbsp;,&nbsp; arⁿ⁻¹</div>
+  <ul style="margin-top:10px"><li><strong>a</strong> = suku pertama</li><li><strong>r</strong> = rasio (faktor pengali tetap)</li><li><strong>Uₙ</strong> = suku ke-n yang dicari</li></ul>
+</div>
+<div class="materi-card">
+  <h3>📐 Rumus-Rumus</h3>
+  <div class="formula-box"><div class="formula-label">Suku ke-n</div>Uₙ = a × rⁿ⁻¹</div>
+  <div class="formula-box"><div class="formula-label">Jumlah n Suku (r &gt; 1)</div>Sₙ = a(rⁿ − 1) / (r − 1)</div>
+  <div class="formula-box"><div class="formula-label">Jumlah n Suku (r &lt; 1)</div>Sₙ = a(1 − rⁿ) / (1 − r)</div>
+  <div class="formula-box"><div class="formula-label">Mencari Rasio</div>r = U₂ / U₁ = U₃ / U₂</div>
+</div>
+<div class="materi-card">
+  <h3>💡 Contoh Soal</h3>
+  <p style="margin-bottom:12px"><em>Barisan: 2, 6, 18, 54, ... Tentukan suku ke-7!</em></p>
+  <div class="contoh-step"><span class="step-num">1</span><span class="step-txt">Identifikasi: a = 2, r = 6 ÷ 2 = <strong>3</strong></span></div>
+  <div class="contoh-step"><span class="step-num">2</span><span class="step-txt">Rumus: U₇ = a × r⁶ = 2 × 3⁶</span></div>
+  <div class="contoh-step"><span class="step-num">3</span><span class="step-txt">Hitung: 2 × 729 = <strong>1.458 ✓</strong></span></div>
+  <div style="height:10px"></div>
+  <p style="margin-bottom:12px"><em>Barisan: 1, 3, 9, 27, ... Jumlah 5 suku pertama?</em></p>
+  <div class="contoh-step"><span class="step-num">1</span><span class="step-txt">a = 1, r = 3, n = 5</span></div>
+  <div class="contoh-step"><span class="step-num">2</span><span class="step-txt">S₅ = 1(3⁵ − 1) / (3 − 1) = (243 − 1) / 2</span></div>
+  <div class="contoh-step"><span class="step-num">3</span><span class="step-txt">S₅ = 242 / 2 = <strong>121 ✓</strong></span></div>
+</div>
+<button class="btn-kuis" onclick="goKuis(0)">Mulai Kuis Barisan Geometri →</button>`},
+
+  {title:'Logaritma',sub:'Materi Lengkap',html:`
+<div class="materi-card">
+  <h3>📖 Pengertian</h3>
+  <p>Logaritma adalah <strong>kebalikan dari operasi perpangkatan</strong>. Jika aˣ = b, maka x adalah logaritma dari b dengan basis a.</p>
+  <div class="formula-box"><div class="formula-label">Definisi</div>ᵃlog b = x &nbsp; ⟺ &nbsp; aˣ = b</div>
+  <p style="margin-top:10px">⚠️ Syarat: <strong>a &gt; 0, a ≠ 1, dan b &gt; 0</strong></p>
+  <ul style="margin-top:10px"><li><strong>a</strong> = basis (harus &gt; 0 dan ≠ 1)</li><li><strong>b</strong> = numerus (bilangan yang dicari logaritmanya)</li><li><strong>x</strong> = hasil logaritma</li></ul>
+</div>
+<div class="materi-card">
+  <h3>📐 Sifat-Sifat Logaritma</h3>
+  <div class="sifat-grid">
+    <div class="sifat-item"><div class="sifat-name">Perkalian</div><div class="sifat-formula">ᵃlog(m×n) = ᵃlog m + ᵃlog n</div></div>
+    <div class="sifat-item"><div class="sifat-name">Pembagian</div><div class="sifat-formula">ᵃlog(m/n) = ᵃlog m − ᵃlog n</div></div>
+    <div class="sifat-item"><div class="sifat-name">Perpangkatan</div><div class="sifat-formula">ᵃlog mⁿ = n × ᵃlog m</div></div>
+    <div class="sifat-item"><div class="sifat-name">Ganti Basis</div><div class="sifat-formula">ᵃlog b = ᶜlog b / ᶜlog a</div></div>
+    <div class="sifat-item"><div class="sifat-name">Log Basis Sendiri</div><div class="sifat-formula">ᵃlog a = 1</div></div>
+    <div class="sifat-item"><div class="sifat-name">Log dari 1</div><div class="sifat-formula">ᵃlog 1 = 0</div></div>
+  </div>
+</div>
+<div class="materi-card">
+  <h3>💡 Contoh Soal</h3>
+  <p style="margin-bottom:8px"><em>Contoh 1: Hitung ²log 32</em></p>
+  <div class="contoh-step"><span class="step-num">1</span><span class="step-txt">²log 32 = x berarti 2ˣ = 32</span></div>
+  <div class="contoh-step"><span class="step-num">2</span><span class="step-txt">2⁵ = 32, maka x = <strong>5 ✓</strong></span></div>
+  <div style="height:8px"></div>
+  <p style="margin-bottom:8px"><em>Contoh 2: Hitung ²log 4 + ²log 8</em></p>
+  <div class="contoh-step"><span class="step-num">1</span><span class="step-txt">Gunakan sifat perkalian</span></div>
+  <div class="contoh-step"><span class="step-num">2</span><span class="step-txt">= ²log(4×8) = ²log 32</span></div>
+  <div class="contoh-step"><span class="step-num">3</span><span class="step-txt">= ²log 2⁵ = <strong>5 ✓</strong></span></div>
+</div>
+<button class="btn-kuis" onclick="goKuis(1)">Mulai Kuis Logaritma →</button>`}
+];
+
+/* ══ SOAL DATABASE ══ */
+const DB=[
+  // 0 - Barisan Geometri
+  [{tag:'geo',tagLabel:'Barisan Geometri',q:'Barisan geometri 3, 6, 12, 24, ... Berapa suku ke-5?',p:['48','54','60','72'],a:0,info:'Rumus Uₙ = a × rⁿ⁻¹. U₅ = 3 × 2⁴ = 3 × 16 = 48.',f:'U₅ = 3 × 2⁴ = 48'},
+   {tag:'geo',tagLabel:'Barisan Geometri',q:'Jumlah 5 suku pertama dari barisan 1, 3, 9, 27, ... adalah?',p:['120','121','122','123'],a:1,info:'S₅ = 1(3⁵−1)/(3−1) = (243−1)/2 = 121.',f:'S₅ = (3⁵−1)/2 = 121'},
+   {tag:'geo',tagLabel:'Barisan Geometri',q:'Diketahui U₃ = 12 dan r = 2. Nilai suku pertama (a) adalah?',p:['2','3','4','6'],a:1,info:'U₃ = a × r² → 12 = a × 4 → a = 3.',f:'a = U₃ / r² = 12/4 = 3'},
+   {tag:'geo',tagLabel:'Barisan Geometri',q:'Barisan geometri 2, 6, 18, ... Rasio (r) barisan ini adalah?',p:['2','3','4','6'],a:1,info:'r = U₂/U₁ = 6/2 = 3.',f:'r = 6/2 = 3'},
+   {tag:'geo',tagLabel:'Barisan Geometri',q:'Suku ke-6 dari barisan geometri 1, 2, 4, 8, ... adalah?',p:['16','32','48','64'],a:1,info:'U₆ = a × r⁵ = 1 × 2⁵ = 32.',f:'U₆ = 1 × 2⁵ = 32'}],
+  // 1 - Logaritma
+  [{tag:'log',tagLabel:'Logaritma',q:'Nilai dari ³log 81 adalah?',p:['3','4','5','6'],a:1,info:'3ˣ = 81 = 3⁴, sehingga x = 4.',f:'3⁴ = 81 → ³log 81 = 4'},
+   {tag:'log',tagLabel:'Logaritma',q:'Sederhanakan: ⁵log 125 − ⁵log 5',p:['1','2','3','4'],a:1,info:'⁵log(125/5) = ⁵log 25 = ⁵log 5² = 2.',f:'⁵log(125/5) = ⁵log 25 = 2'},
+   {tag:'log',tagLabel:'Logaritma',q:'Nilai ²log 4 + ²log 8 adalah?',p:['4','5','6','7'],a:1,info:'²log(4×8) = ²log 32 = ²log 2⁵ = 5.',f:'²log(4×8) = ²log 32 = 5'},
+   {tag:'log',tagLabel:'Logaritma',q:'Jika ²log 3 = a, maka nilai ²log 9 adalah?',p:['a','2a','3a','a²'],a:1,info:'²log 9 = ²log 3² = 2 × ²log 3 = 2a.',f:'²log 3² = 2 × a = 2a'},
+   {tag:'log',tagLabel:'Logaritma',q:'Nilai ⁴log 64 adalah?',p:['2','3','4','6'],a:1,info:'4ˣ = 64 = 4³, sehingga x = 3.',f:'4³ = 64 → ⁴log 64 = 3'}],
+  // 2 - Latihan Gabungan
+  [{tag:'geo',tagLabel:'Barisan Geometri',q:'Barisan: 3, 6, 12, 24, ... Berapakah suku ke-5?',p:['36','42','48','54'],a:2,info:'U₅ = 3 × 2⁴ = 48.',f:'U₅ = 3 × 2⁴ = 48'},
+   {tag:'geo',tagLabel:'Barisan Geometri',q:'Jumlah 5 suku pertama dari barisan 1, 3, 9, 27, ... adalah?',p:['120','121','122','123'],a:1,info:'S₅ = (3⁵−1)/2 = 121.',f:'S₅ = 121'},
+   {tag:'log',tagLabel:'Logaritma',q:'Tentukan nilai dari ³log 81!',p:['3','4','5','6'],a:1,info:'3⁴ = 81, sehingga ³log 81 = 4.',f:'3⁴ = 81 → ³log 81 = 4'},
+   {tag:'log',tagLabel:'Logaritma',q:'Sederhanakan: ⁵log 125 − ⁵log 5',p:['1','2','3','4'],a:1,info:'⁵log(125/5) = ⁵log 25 = 2.',f:'⁵log 25 = 2'},
+   {tag:'lat',tagLabel:'Tantangan',q:'Jika ²log 3 = a, nyatakan ²log 36 dalam a!',p:['2+2a','2+a','a+4','2a+2'],a:0,info:'²log 36 = ²log(4×9) = ²log 4 + ²log 9 = 2 + 2a.',f:'²log 36 = 2 + 2a'},
+   {tag:'geo',tagLabel:'Barisan Geometri',q:'Suku ke-7 dari barisan geometri 2, 6, 18, 54, ... adalah?',p:['1.458','2.916','4.374','729'],a:0,info:'U₇ = 2 × 3⁶ = 2 × 729 = 1.458.',f:'U₇ = 2 × 3⁶ = 1.458'},
+   {tag:'log',tagLabel:'Logaritma',q:'Nilai ²log 4 + ²log 8 adalah?',p:['4','5','6','7'],a:1,info:'²log(4×8) = ²log 32 = 5.',f:'²log 32 = 5'},
+   {tag:'lat',tagLabel:'Tantangan',q:'Rasio barisan geometri dengan U₂ = 6 dan U₄ = 54 adalah?',p:['2','3','4','6'],a:1,info:'r² = U₄/U₂ = 9, maka r = 3.',f:'r = √(U₄/U₂) = √9 = 3'}]
+];
+const JTITLES=['Kuis Barisan Geometri','Kuis Logaritma','Latihan Gabungan','Kuis Campuran'];
+
+/* ══ STATE ══ */
+let cSet=[],cIdx=0,cOk=0,cNg=0,cTopik=0,cNama='',cSkor=0,cStreak=0,cTStart=0,cTTotal=0,cTimerSec=0,cTimerInt=null,cSaved=false,pendingTopik=-1;
+const TIMER=30;
+
+/* ══ RANKING ══ */
+const LS='bg_log_rank_v1';
+function getRank(){try{return JSON.parse(localStorage.getItem(LS)||'[]')}catch{return[]}}
+function setRank(d){try{localStorage.setItem(LS,JSON.stringify(d))}catch{}}
+
+/* ══ UTILS ══ */
+function go(id){document.querySelectorAll('.scr').forEach(s=>s.classList.remove('on'));document.getElementById(id).classList.add('on')}
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),2300)}
+function fmtTime(s){return s<60?s+'s':Math.floor(s/60)+'m '+(s%60)+'s'}
+function esc(s){return(''+s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+
+/* ══ MATERI ══ */
+function showMateri(i){
+  const m=MATERI[i];
+  document.getElementById('d-title').textContent=m.title;
+  document.getElementById('d-sub').textContent=m.sub;
+  document.getElementById('d-content').innerHTML=m.html;
+  go('sd');
+}
+
+/* ══ KUIS FLOW ══ */
+function goKuis(topik){
+  pendingTopik=topik;
+  document.getElementById('n-title').textContent=JTITLES[topik];
+  document.getElementById('n-sub').textContent='Masukkan namamu sebelum mulai';
+  const inp=document.getElementById('nama-inp');
+  // Kalau sudah punya nama dari sebelumnya, langsung pakai
+  if(cNama.trim().length>=2){inp.value=cNama;document.getElementById('btn-lanjut-nama').disabled=false;document.getElementById('btn-lanjut-nama').style.opacity='1';}
+  else{inp.value='';document.getElementById('btn-lanjut-nama').disabled=true;document.getElementById('btn-lanjut-nama').style.opacity='.4';}
+  go('sn');
+}
+
+function mulaiDariNama(){
+  const nm=document.getElementById('nama-inp').value.trim();
+  if(nm.length<2)return;
+  cNama=nm;
+  startKuis(pendingTopik);
+}
+
+function startKuis(topik){
+  let set;
+  if(topik===-1){set=[...DB[0],...DB[1]].sort(()=>Math.random()-.5).slice(0,8);cTopik=3;}
+  else{set=[...DB[topik]].sort(()=>Math.random()-.5);cTopik=topik;}
+  cSet=set;cIdx=0;cOk=0;cNg=0;cSkor=0;cStreak=0;cSaved=false;
+  cTStart=Date.now();
+  document.getElementById('q-title').textContent=JTITLES[cTopik];
+  document.getElementById('q-sub').textContent=cSet.length+' soal';
+  go('sl');renderSoal();
+}
+
+function renderSoal(){
+  clearInterval(cTimerInt);
+  const s=cSet[cIdx],total=cSet.length;
+  const pct=Math.round(cIdx/total*100);
+  document.getElementById('pf').style.width=pct+'%';
+  document.getElementById('pll').textContent='Soal '+(cIdx+1)+' dari '+total;
+  document.getElementById('skor-live').textContent='Skor: '+cSkor;
+  const tag=document.getElementById('q-tag');
+  tag.textContent=s.tagLabel;tag.className='soal-tag '+s.tag;
+  document.getElementById('q-num').textContent='SOAL '+(cIdx+1);
+  document.getElementById('q-txt').textContent=s.q;
+  const L=['A','B','C','D'],pl=document.getElementById('plist');
+  pl.innerHTML='';pl.scrollTop=0;
+  s.p.forEach((t,i)=>{
+    const b=document.createElement('button');
+    b.className='pil-btn';
+    b.innerHTML=`<span class="pil-lbl">${L[i]}</span>${t}`;
+    b.onclick=()=>jawab(i);
+    pl.appendChild(b);
+  });
+  cTimerSec=TIMER;tampilTimer();
+  cTimerInt=setInterval(()=>{cTimerSec--;tampilTimer();if(cTimerSec<=0){clearInterval(cTimerInt);autoSalah();}},1000);
+}
+
+function tampilTimer(){
+  const el=document.getElementById('timer-chip');
+  el.textContent='⏱ '+cTimerSec;
+  el.className='timer-chip'+(cTimerSec<=8?' warn':'');
+}
+
+function autoSalah(){
+  cNg++;cStreak=0;
+  const s=cSet[cIdx];
+  document.querySelectorAll('.pil-btn').forEach(b=>{b.onclick=null;b.disabled=true});
+  const btns=document.querySelectorAll('.pil-btn');
+  if(btns[s.a])btns[s.a].classList.add('show-ok');
+  setTimeout(()=>showFb(false,s,0),400);
+}
+
+function jawab(pil){
+  clearInterval(cTimerInt);
+  const s=cSet[cIdx];
+  document.querySelectorAll('.pil-btn').forEach(b=>{b.onclick=null;b.disabled=true});
+  const isOk=pil===s.a;
+  const btns=document.querySelectorAll('.pil-btn');
+  btns[pil].classList.add(isOk?'ok':'ng');
+  if(!isOk&&btns[s.a])btns[s.a].classList.add('show-ok');
+  let bonus=0;
+  if(isOk){cOk++;cStreak++;bonus=10+cTimerSec*2+(cStreak>1?cStreak*3:0);cSkor+=bonus;}
+  else{cNg++;cStreak=0;}
+  setTimeout(()=>showFb(isOk,s,bonus),460);
+}
+
+function showFb(isOk,s,bonus){
+  document.getElementById('fbi').textContent=isOk?'✅':'❌';
+  const t=document.getElementById('fbt');
+  t.textContent=isOk?'Benar!':'Salah!';t.className='fb-ttl '+(isOk?'ok':'ng');
+  const bns=document.getElementById('fb-bonus');
+  if(isOk&&bonus>0){bns.textContent=`+${bonus} poin${cStreak>1?' · 🔥 '+cStreak+' streak!':''}`;bns.style.display='block';}
+  else{bns.textContent='';bns.style.display='none';}
+  document.getElementById('fbd').textContent=isOk?'Jawaban kamu tepat! 🎉':'Jawaban masih kurang tepat.';
+  document.getElementById('fbx').innerHTML=`💡 ${s.info}<div class="fb-formula">${s.f||''}</div>`;
+  document.getElementById('blj').textContent=(cIdx+1>=cSet.length)?'Lihat Hasil →':'Soal Berikutnya →';
+  go('sf');
+}
+
+function nextSoal(){
+  cIdx++;
+  if(cIdx>=cSet.length){showHasil();return;}
+  go('sl');renderSoal();
+}
+
+function showHasil(){
+  clearInterval(cTimerInt);
+  cTTotal=Math.round((Date.now()-cTStart)/1000);
+  const total=cSet.length,poin=Math.min(100,Math.round(cSkor/total));
+  document.getElementById('skn').textContent=poin;
+  document.getElementById('jb').textContent=cOk;
+  document.getElementById('js').textContent=cNg;
+  document.getElementById('jt').textContent=fmtTime(cTTotal);
+  document.getElementById('hsub').textContent=JTITLES[cTopik]+' · '+fmtTime(cTTotal);
+  document.getElementById('skor-lbl').textContent=cOk+'/'+total+' benar · '+cSkor+' poin mentah';
+  document.getElementById('hcr').textContent=poin>=85?'🏆':poin>=70?'⭐':poin>=50?'👍':'📖';
+  // Ring
+  const circ=2*Math.PI*55;
+  const arc=document.getElementById('ring-arc');
+  arc.style.transition='none';arc.style.strokeDashoffset=circ;
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{arc.style.transition='stroke-dashoffset 1s cubic-bezier(.4,0,.2,1)';arc.style.strokeDashoffset=circ*(1-poin/100);}));
+  // Rank preview
+  const rank=getRank().filter(r=>r.topik===JTITLES[cTopik]).sort((a,b)=>b.skor-a.skor||(a.waktu-b.waktu));
+  let pos=rank.findIndex(r=>poin>r.skor||(poin===r.skor&&cTTotal<r.waktu));
+  if(pos===-1)pos=rank.length;
+  const posStr=pos===0?'posisi #1 🥇':pos===1?'posisi #2 🥈':pos===2?'posisi #3 🥉':'posisi #'+(pos+1);
+  document.getElementById('rank-preview').innerHTML=`Hai <strong style="color:var(--gold)">${esc(cNama)}</strong>! Kamu akan masuk <strong style="color:var(--gold)">${posStr}</strong> di ranking topik ini. Klik simpan untuk menyimpan hasilmu.`;
+  document.getElementById('btn-simpan').disabled=false;
+  document.getElementById('btn-simpan').textContent='💾 Simpan ke Ranking';
+  cSaved=false;
+  go('sh');
+}
+
+function simpanHasil(){
+  if(cSaved)return;
+  const total=cSet.length,poin=Math.min(100,Math.round(cSkor/total));
+  const entry={nama:cNama,topik:JTITLES[cTopik],skor:poin,rawSkor:cSkor,benar:cOk,total,waktu:cTTotal,ts:Date.now()};
+  const rank=getRank();
+  rank.push(entry);
+  rank.sort((a,b)=>b.skor-a.skor||(a.waktu-b.waktu));
+  setRank(rank.slice(0,200));
+  cSaved=true;
+  document.getElementById('btn-simpan').disabled=true;
+  document.getElementById('btn-simpan').textContent='✅ Tersimpan!';
+  toast('✅ Hasil disimpan ke ranking!');
+}
+
+function ulangKuis(){startKuis(cTopik)}
+
+function konfirmKeluar(){
+  if(confirm('Keluar dari kuis sekarang? Progres tidak akan tersimpan.')){clearInterval(cTimerInt);go('sm');}
+}
+
+/* ══ KUIS CAMPURAN DARI INTRO ══ */
+function startKuis_campuran_fromIntro(){
+  pendingTopik=-1;
+  document.getElementById('n-title').textContent='Kuis Campuran';
+  document.getElementById('n-sub').textContent='Masukkan namamu sebelum mulai';
+  const inp=document.getElementById('nama-inp');
+  if(cNama.trim().length>=2){inp.value=cNama;document.getElementById('btn-lanjut-nama').disabled=false;document.getElementById('btn-lanjut-nama').style.opacity='1';}
+  else{inp.value='';document.getElementById('btn-lanjut-nama').disabled=true;document.getElementById('btn-lanjut-nama').style.opacity='.4';}
+  go('sn');
+}
+
+/* Patch tombol intro */
+document.addEventListener('DOMContentLoaded',()=>{
+  document.querySelector('[onclick="startKuis(-1)"]').onclick=startKuis_campuran_fromIntro;
+  // Sync disabled state button lanjut-nama
+  document.getElementById('btn-lanjut-nama').addEventListener('click',mulaiDariNama);
+  const inp=document.getElementById('nama-inp');
+  inp.addEventListener('input',function(){
+    const ok=this.value.trim().length>=2;
+    const btn=document.getElementById('btn-lanjut-nama');
+    btn.disabled=!ok;btn.style.opacity=ok?'1':'.4';
+  });
+});
+
+/* ══ RANKING ══ */
+let rkFilter='all';
+function setFilter(f){
+  rkFilter=f;
+  document.querySelectorAll('.rf-btn').forEach(b=>b.classList.toggle('on',b.dataset.f===f));
+  renderRank();
+}
+
+function renderRank(){
+  let data=getRank();
+  if(rkFilter!=='all')data=data.filter(d=>d.topik===rkFilter);
+  data.sort((a,b)=>b.skor-a.skor||(a.waktu-b.waktu));
+  const ct=document.getElementById('rank-ct');
+  const list=document.getElementById('rank-list');
+  ct.textContent=data.length?data.length+' pemain terdaftar':'';
+  if(!data.length){
+    list.innerHTML='<div class="rank-empty">🏁 Belum ada data ranking.<br>Selesaikan kuis dan simpan hasilmu!</div>';
+    return;
+  }
+  const M=['🥇','🥈','🥉'],PC=['p1','p2','p3'],BC=['g','s','b'];
+  list.innerHTML=data.map((d,i)=>{
+    const dt=new Date(d.ts);
+    const tgl=`${dt.getDate()}/${dt.getMonth()+1} ${dt.getHours().toString().padStart(2,'0')}:${dt.getMinutes().toString().padStart(2,'0')}`;
+    return `<div class="rc${i<3?' '+BC[i]:''}">
+      <div class="rpos${i<3?' '+PC[i]:''}">${i<3?M[i]:(i+1)}</div>
+      <div class="rinfo">
+        <div class="rname">${esc(d.nama)}</div>
+        <div class="rmeta">${esc(d.topik)} · ${d.benar}/${d.total} benar · ⏱${fmtTime(d.waktu)} · ${tgl}</div>
+      </div>
+      <div class="rskor">
+        <div class="rskor-n">${d.skor}</div>
+        <div class="rskor-s">poin</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function hapusRank(){
+  if(confirm('Hapus semua data ranking?')){localStorage.removeItem(LS);renderRank();toast('🗑️ Ranking dihapus');}
+}
+</script>
+</body>
+</html>
